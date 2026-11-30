@@ -221,3 +221,19 @@ test_that("robust Breusch-Pagan tests use the repeated median residuals", {
   expect_false(isTRUE(all.equal(out$breusch.pagan[[1]]$statistic, ols$breusch.pagan[[2]]$statistic)))
   expect_false(isTRUE(all.equal(out$breusch.pagan[[1]]$statistic, out$breusch.pagan[[2]]$statistic)))
 })
+
+test_that("robust estimation keeps the target model independent with a few bad leverage points", {
+  set.seed(1)
+  n.o <- 300
+  x.o <- rchisq(n.o, df = 4) - 4
+  y.o <- 0.5 * x.o + rnorm(n.o)
+  x.o[1:3] <- 8 + rnorm(3, sd = 0.3)
+  y.o[1:3] <- -25 + rnorm(3, sd = 0.3)
+  d.o <- data.frame(x = x.o, y = y.o)
+  ols <- dda.indep(y ~ x, pred = "x", data = d.o, B = 10)
+  rob <- dda.indep(y ~ x, pred = "x", data = d.o, B = 10, robust = TRUE)
+  expect_lt(ols$hsic.yx$p.value, 0.05)
+  expect_lt(ols$hsic.xy$p.value, 0.05)
+  expect_gt(rob$hsic.yx$p.value, 0.05)
+  expect_lt(rob$hsic.xy$p.value, 0.05)
+})

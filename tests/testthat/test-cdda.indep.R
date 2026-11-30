@@ -222,3 +222,25 @@ test_that("cdda.indep rejects a moderator that is neither numeric nor a factor",
                           modval = "mean", data = d.c),
                "Specified moderator not found")
 })
+
+test_that("cdda.indep MI differences point to the true direction on average over moderator values", {
+  skip_on_cran()
+  set.seed(2026)
+  n.s <- 1000
+  z.s <- rnorm(n.s)
+  mi.mean <- function(out) mean(sapply(out$cdda.diff$diff, function(d) d["MI", "estimate"]))
+
+  x.s <- rchisq(n.s, df = 4) - 4
+  y.s <- x.s + 0.3 * x.s * z.s + rnorm(n.s)
+  d.xy <- data.frame(x = x.s, y = y.s, z = z.s)
+  out.xy <- cdda.indep(lm(y ~ x * z, data = d.xy), pred = "x", mod = "z",
+                       modval = c(-1, 0, 1), data = d.xy, diff = TRUE, B = 10)
+  expect_gt(mi.mean(out.xy), 0)
+
+  y.r <- rchisq(n.s, df = 4) - 4
+  x.r <- y.r + 0.3 * y.r * z.s + rnorm(n.s)
+  d.yx <- data.frame(x = x.r, y = y.r, z = z.s)
+  out.yx <- cdda.indep(lm(y ~ x * z, data = d.yx), pred = "x", mod = "z",
+                       modval = c(-1, 0, 1), data = d.yx, diff = TRUE, B = 10)
+  expect_lt(mi.mean(out.yx), 0)
+})

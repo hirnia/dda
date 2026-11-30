@@ -329,3 +329,35 @@ test_that("parallel bagging returns the same structure as serial bagging", {
   expect_equal(res$n.valid.iterations, 4)
   expect_equal(nrow(res$ols$target$coef), 4)
 })
+
+test_that("bagging a robust result runs every resample with robust = TRUE", {
+  stats.resdist <- function(o) c(o$agostino$target$statistic[[1]], o$agostino$alternative$statistic[[1]],
+                                 o$skewdiff[[1]], o$kurtdiff[[1]])
+  base.rob <- dda.resdist(y ~ x, pred = "x", data = d, B = 10, robust = TRUE)
+  set.seed(11)
+  res <- dda.bagging(base.rob, data = d, iter = 2, progress = FALSE)
+  set.seed(11)
+  idx <- sample(seq_len(nrow(d)), nrow(d), replace = TRUE)
+  rob.1 <- dda.resdist(y ~ x, pred = "x", data = d[idx, ], B = 10, robust = TRUE)
+  ols.1 <- dda.resdist(y ~ x, pred = "x", data = d[idx, ], B = 10)
+  expect_equal(stats.resdist(res$bagged.results[[1]]), stats.resdist(rob.1))
+  expect_false(isTRUE(all.equal(stats.resdist(res$bagged.results[[1]]), stats.resdist(ols.1))))
+
+  base.rob.ind <- dda.indep(y ~ x, pred = "x", data = d, B = 10, robust = TRUE)
+  set.seed(12)
+  res.ind <- dda.bagging(base.rob.ind, data = d, iter = 2, progress = FALSE)
+  set.seed(12)
+  idx <- sample(seq_len(nrow(d)), nrow(d), replace = TRUE)
+  rob.ind.1 <- dda.indep(y ~ x, pred = "x", data = d[idx, ], B = 10, robust = TRUE)
+  ols.ind.1 <- dda.indep(y ~ x, pred = "x", data = d[idx, ], B = 10)
+  expect_equal(res.ind$bagged.results[[1]]$hsic.yx$statistic, rob.ind.1$hsic.yx$statistic)
+  expect_false(isTRUE(all.equal(res.ind$bagged.results[[1]]$hsic.yx$statistic, ols.ind.1$hsic.yx$statistic)))
+})
+
+test_that("serial bagging is reproducible with the same seed", {
+  set.seed(5)
+  res.1 <- dda.bagging(base.vardist, data = d, iter = 3, progress = FALSE)
+  set.seed(5)
+  res.2 <- dda.bagging(base.vardist, data = d, iter = 3, progress = FALSE)
+  expect_identical(res.1, res.2)
+})

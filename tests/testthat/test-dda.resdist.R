@@ -108,3 +108,50 @@ test_that("dda.resdist returns skew/kurt difference entries", {
   expect_true(is.numeric(out$skewdiff[1]))
   expect_true(is.numeric(out$kurtdiff[1]))
 })
+
+# ------------------------
+# Robust estimation
+# ------------------------
+
+rm.slope <- function(x, y) {
+  median(vapply(seq_along(x), function(i) median(((y - y[i]) / (x - x[i]))[-i]), numeric(1)))
+}
+
+point.stats <- function(o) {
+  c(skew.tar = o$agostino$target$statistic[[1]], skew.alt = o$agostino$alternative$statistic[[1]],
+    kurt.tar = o$anscombe$target$statistic[[1]], kurt.alt = o$anscombe$alternative$statistic[[1]],
+    skewdiff = o$skewdiff[[1]], kurtdiff = o$kurtdiff[[1]])
+}
+
+test_that("dda.resdist robust residuals match a repeated median fit", {
+  out <- dda.resdist(y ~ x, pred = "x", data = dat, B = 10, robust = TRUE)
+  sx <- as.vector(scale(dat$x))
+  sy <- as.vector(scale(dat$y))
+  r.tar <- as.vector(scale(sy - rm.slope(sx, sy) * sx))
+  r.alt <- as.vector(scale(sx - rm.slope(sy, sx) * sy))
+  expected <- c(skew.tar = moments::skewness(r.tar), skew.alt = moments::skewness(r.alt),
+                kurt.tar = moments::kurtosis(r.tar) - 3, kurt.alt = moments::kurtosis(r.alt) - 3,
+                skewdiff = moments::skewness(r.alt)^2 - moments::skewness(r.tar)^2,
+                kurtdiff = (moments::kurtosis(r.alt) - 3)^2 - (moments::kurtosis(r.tar) - 3)^2)
+  expect_equal(point.stats(out), expected, tolerance = 1e-10)
+})
+
+test_that("dda.resdist robust and OLS agree on the target model without outliers", {
+  rob <- point.stats(dda.resdist(y ~ x, pred = "x", data = dat, B = 10, robust = TRUE))
+  ols <- point.stats(dda.resdist(y ~ x, pred = "x", data = dat, B = 10))
+  expect_lt(abs(rob[["skew.tar"]] - ols[["skew.tar"]]), 0.05)
+  expect_lt(abs(rob[["kurt.tar"]] - ols[["kurt.tar"]]), 0.25)
+  expect_equal(sign(rob[c("skewdiff", "kurtdiff")]), sign(ols[c("skewdiff", "kurtdiff")]))
+})
+
+test_that("dda.resdist robust partials covariates out with OLS", {
+  set.seed(42)
+  z.c <- rnorm(200)
+  x.c <- rchisq(200, df = 4) - 4 + 0.3 * z.c
+  y.c <- 0.5 * x.c + rchisq(200, df = 3) - 3 + 0.2 * z.c
+  d.c <- data.frame(x = x.c, y = y.c, z = z.c)
+  d.p <- data.frame(x = resid(lm(x ~ z, data = d.c)), y = resid(lm(y ~ z, data = d.c)))
+  with.cov <- dda.resdist(y ~ x + z, pred = "x", data = d.c, B = 10, robust = TRUE)
+  partialled <- dda.resdist(y ~ x, pred = "x", data = d.p, B = 10, robust = TRUE)
+  expect_equal(point.stats(with.cov), point.stats(partialled), tolerance = 1e-10)
+})
