@@ -1,16 +1,12 @@
-## OLD
-## #' @param stat   A character indicating the statistic to be plotted, default is \code{"rhs"}, with options \code{c("coskew", "cokurt", "rhs", "rcc", "rtanh")}.
-## NEW 0.2.0
-## @param stat uses the new labels CoSk, CoKurt, HS.CoSk, CC.CoKurt and Rtanh.
-
 #' @title Plots of \code{cdda.vardist} Class Objects
 #' @description \code{plot} returns graphs of \code{cdda.vardist} results.
 #'
 #' @name plot.cdda.vardist
 #'
 #' @param stat   A character indicating the statistic to be plotted. Must be one
-#'   of \code{c("CoSk", "CoKurt", "HS.CoSk", "CC.CoKurt", "Rtanh")}; Details
-#'   explains the labels.
+#'   of \code{c("coskew", "cokurt", "rhs", "rcc", "rtanh")} for the
+#'   co-skewness, co-kurtosis, Hyvarinen-Smith co-skewness, Chen-Chan
+#'   co-kurtosis, and Hyvarinen-Smith tanh differences.
 #' @param ylim   A numeric vector of length 2 indicating the y-axis limits. If \code{NULL}, the function will set the limits automatically.
 #' @param ...    Additional arguments to be passed to the function.
 #'
@@ -25,14 +21,10 @@ plot.cdda.vardist <- function(x,
   oldpar <- par(no.readonly = TRUE)
   on.exit(par(oldpar))
 
-  stats <- c("CoSk", "CoKurt", "HS.CoSk", "CC.CoKurt", "Rtanh")
-  old.stats <- c(coskew = "CoSk", cokurt = "CoKurt", rhs = "HS.CoSk", rcc = "CC.CoKurt", rtanh = "Rtanh")
-  if(is.null(stat)){
-    stop("stat must be one of 'CoSk', 'CoKurt', 'HS.CoSk', 'CC.CoKurt', or 'Rtanh'.")
-  }
-  if(stat %in% names(old.stats)) stat <- old.stats[[stat]]  # labels used before 0.2.0
-  if(!stat %in% stats){
-    stop("stat must be one of 'CoSk', 'CoKurt', 'HS.CoSk', 'CC.CoKurt', or 'Rtanh'.")
+  stats <- c(coskew = "Co-Skewness", cokurt = "Co-Kurtosis", rhs = "Hyvarinen-Smith (Co-Skewness)",
+             rcc = "Chen-Chan (Co-Kurtosis)", rtanh = "Hyvarinen-Smith (tanh)")
+  if(is.null(stat) || !stat %in% names(stats)){
+    stop("stat must be one of 'coskew', 'cokurt', 'rhs', 'rcc', or 'rtanh'.")
   }
 
   obj <- x
@@ -56,11 +48,11 @@ plot.cdda.vardist <- function(x,
   out <- matrix(NA, length(plot.axis), 6)
 
   # statistic stored in each panel and its label
-  element <- c(CoSk = "cor12diff", CoKurt = "cor13diff", HS.CoSk = "RHS",
-               CC.CoKurt = "RCC", Rtanh = "Rtanh")[[stat]]
-  y.title <- paste0(stat, " Differences (", ci.level, "% CI)")
+  element <- c(coskew = "cor12diff", cokurt = "cor13diff", rhs = "RHS",
+               rcc = "RCC", rtanh = "Rtanh")[[stat]]
+  y.title <- paste0(stats[[stat]], " Differences (", ci.level, "% CI)")
   if(is.null(obj[[1]][[1]][[element]])){
-    stop(stat, " differences not found.")
+    stop(stats[[stat]], " differences not found.")
   }
 
   for (i in seq_along(plot.axis)) {

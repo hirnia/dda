@@ -112,7 +112,8 @@
 #' # below are bounded at 0.33; raise B for statistical inference.
 #'
 #' print(result)
-#' summary(result, hetero = TRUE)
+#' summary(result, nlfun = FALSE, hetero = TRUE, hsic = TRUE, hsic.diff = FALSE,
+#'         dcor = TRUE, dcor.diff = FALSE, mi.diff = FALSE)
 #' plot(result, stat = "dcor.diff")
 #'
 #' \dontrun{
@@ -129,7 +130,8 @@
 #'                      nlfun = 2,
 #'                      B = 500)
 #'
-#' summary(result, hsic.diff = TRUE, dcor.diff = TRUE, mi.diff = TRUE)
+#' summary(result, nlfun = FALSE, hetero = FALSE, hsic = FALSE, hsic.diff = TRUE,
+#'         dcor = FALSE, dcor.diff = TRUE, mi.diff = TRUE)
 #' plot(result, stat = "hsic.diff")
 #' }
 #'

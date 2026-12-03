@@ -18,9 +18,13 @@
 #'   proportions (default: 2).
 #' @param ... Additional arguments to be passed to the function.
 #'
-#' @details Confounding is a possible decision only for the separate
-#'   independence tests of \code{dda.indep}. The decision rules are listed in
-#'   the details of \code{\link{dda.bagging}}.
+#' @details Decisions based on p-values use the significance level set by the
+#'   \code{alpha} argument of \code{\link{dda.bagging}} (default: 0.05),
+#'   which the header of the output reports. Decisions based on bootstrap
+#'   confidence intervals of difference statistics use the confidence level
+#'   (\code{conf.level}) of the original DDA call. Confounding is a possible
+#'   decision only for the separate independence tests of \code{dda.indep}.
+#'   The decision rules are listed in the details of \code{\link{dda.bagging}}.
 #'
 #' @return Invisibly returns the table of decision proportions.
 #'
@@ -36,7 +40,7 @@
 #' bagged <- dda.bagging(base.model, data = d, iter = 10, progress = FALSE)
 #'
 #' ## proportion of model selection decisions across bootstrap samples
-#' summary(bagged)
+#' summary(bagged, show = c("skew", "kurt", "coskew", "cokurt"))
 #'
 #' ## third moment statistics only
 #' summary(bagged, show = c("skew", "coskew"))
@@ -75,13 +79,13 @@ summary.dda.bagging <- function(object, show = NULL, digits = 2, ...){
               kurtdiff.test = "Kurtosis Difference Test",
               skewdiff  = "Skewness Difference",
               kurtdiff  = "Kurtosis Difference",
-              cor12diff = "CoSk Difference",
-              cor13diff = "CoKurt Difference",
-              RHS       = "HS.CoSk Difference",
-              RHS3      = "HS.CoSk Difference",
-              RHS4      = "HS.CoKurt Difference",
-              RCC       = "CC.CoKurt Difference",
-              Rtanh     = "Rtanh Difference")
+              cor12diff = "Co-Skewness Difference",
+              cor13diff = "Co-Kurtosis Difference",
+              RHS       = "Hyvarinen-Smith (Co-Skewness) Difference",
+              RHS3      = "Hyvarinen-Smith (Co-Skewness) Difference",
+              RHS4      = "Hyvarinen-Smith (Co-Kurtosis) Difference",
+              RCC       = "Chen-Chan (Co-Kurtosis) Difference",
+              Rtanh     = "Hyvarinen-Smith (tanh) Difference")
 
   if (!is.null(show)) {
     keep <- c()
@@ -105,7 +109,7 @@ summary.dda.bagging <- function(object, show = NULL, digits = 2, ...){
   cat("\n")
   cat(paste("BOOTSTRAP AGGREGATED DDA:", type), "\n")
   cat(paste("Number of bootstrap samples:", object$n.valid.iterations), "\n")
-  cat(paste("Proportion of model selection decisions (alpha = ", object$alpha, "):", sep = ""), "\n", "\n")
+  cat(paste("Proportion of model selection decisions (alpha = ", object$alpha, ", set in dda.bagging):", sep = ""), "\n", "\n")
 
   print.default(format(out, nsmall = digits), print.gap = 2L, quote = FALSE)
 

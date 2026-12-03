@@ -27,17 +27,6 @@
 #'   where \code{z} represents a covariate), their effects are partialled out
 #'   before the DDA test statistics are computed.
 #'
-#'   The joint higher moment statistics are labelled as follows; values > 0
-#'   suggest \code{x -> y}:
-#'   \itemize{
-#'     \item \code{CoSk}: co-skewness difference.
-#'     \item \code{CoKurt}: co-kurtosis difference.
-#'     \item \code{HS.CoSk}: Hyvarinen-Smith co-skewness (Hyvarinen & Smith, 2013).
-#'     \item \code{CC.CoKurt}: Chen-Chan co-kurtosis (Chen & Chan, 2013).
-#'     \item \code{Rtanh}: Hyvarinen-Smith hyperbolic tangent (Hyvarinen & Smith, 2013).
-#'   }
-#'   Wiedermann and von Eye (2025, Chapter 3) give the definitions.
-#'
 #' @references Wiedermann, W., & von Eye, A. (2025). \emph{Direction
 #'   Dependence Analysis: Foundations and Statistical Methods}. Cambridge, UK:
 #'   Cambridge University Press.
@@ -278,7 +267,7 @@ print.dda.vardist <- function(x, ...){
 
            jointtests <- rbind(object$cor12diff, object$RHS, object$cor13diff, object$RCC, object$Rtanh )
 		   jointtests <- round(jointtests, 4)
-		   rownames(jointtests) <- c("CoSk", "HS.CoSk", "CoKurt", "CC.CoKurt", "Rtanh") # 0.2.0 labels
+		   rownames(jointtests) <- c("Co-Skewness", "Hyvarinen-Smith (Co-Skewness)", "Co-Kurtosis", "Chen-Chan (Co-Kurtosis)", "Hyvarinen-Smith (tanh)") # 0.2.0
            colnames(jointtests) <- c("estimate", "lower", "upper")
 		   print.default(format( jointtests, digits = max(3L, getOption("digits") - 3L)), print.gap = 2L, quote = FALSE)
 
@@ -289,6 +278,6 @@ print.dda.vardist <- function(x, ...){
 	       cat("\n")
 	       cat(paste("Note: Difference statistics > 0 suggest the model", varnames[2], "->", varnames[1], sep = " "))
 	       cat("\n")
-		   if(object$boot.warning) { cat("Warning: Excess-kurtosis values of", varnames[2], "and", varnames[1], "have unequal signs", "\n", "        CoKurt should also be computed for the model", varnames[1], "->", varnames[2], "\n") } # 0.2.0 labels
+		   if(object$boot.warning) { cat("Warning: Excess-kurtosis values of", varnames[2], "and", varnames[1], "have unequal signs", "\n", "        Co-Kurtosis should also be computed for the model", varnames[1], "->", varnames[2], "\n") } # 0.2.0
         }
 }

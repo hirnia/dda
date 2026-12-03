@@ -7,8 +7,7 @@
 -	`dda.bagging` performs bootstrap aggregation (bagging) of `dda.indep`, `dda.resdist`, and `dda.vardist` objects to evaluate the stability of direction dependence decisions, with accompanying `print` and `summary` methods. Test statistics are aggregated with `agg.stat`; p-values are pooled with the asymptotically exact harmonic mean p-value (Wilson, 2019).
 -	`dda.indep`, `cdda.indep`, and `dda.resdist` now include a `robust` argument applying Siegel's (1982) repeated median estimation to the causally competing models.
 -	In `dda.resdist`, skewness and kurtosis differences under `prob.trans = TRUE` are now computed as target minus alternative, so differences > 0 suggest the target model under both settings of `prob.trans` (previously, differences < 0 suggested the target model under `prob.trans = TRUE`).
--	Joint higher moment statistics now carry short labels in `print`, `summary`, and `plot`: `CoSk` (co-skewness difference), `CoKurt` (co-kurtosis difference), `HS.CoSk` (Hyvarinen-Smith co-skewness), `HS.CoKurt` (Hyvarinen-Smith co-kurtosis, `dda.resdist` only), `CC.CoKurt` (Chen-Chan co-kurtosis), and `Rtanh` (Hyvarinen-Smith hyperbolic tangent). The `stat` argument of `plot` for `cdda.vardist` objects takes these labels; the previous values (`"coskew"`, `"cokurt"`, `"rhs"`, `"rcc"`, `"rtanh"`) still work.
--	The `print` method of `dda.vardist` now reports bootstrap CIs in two tables: marginal higher moment differences (skewness and kurtosis) and joint higher moment differences (`CoSk`, `HS.CoSk`, `CoKurt`, `CC.CoKurt`, and `Rtanh`). The reported statistics are unchanged.
+-	The `print` method of `dda.vardist` now reports bootstrap CIs in two tables: marginal higher moment differences (skewness and kurtosis) and joint higher moment differences (Co-Skewness, Hyvarinen-Smith (Co-Skewness), Co-Kurtosis, Chen-Chan (Co-Kurtosis), and Hyvarinen-Smith (tanh)), labelled as in Wiedermann and von Eye (2025). The reported statistics are unchanged.
 -	Argument, element, and class names now use dot case (e.g., `agg.stat`, `trim.prob`, `aggregated.stats`, `decision.proportions`, `breusch.pagan`, `call.info`, and class `dda.bagging`). The OLS summary of bagged objects is now the S3 generic `ols.summary` (previously, `summary_ols`) with its own `print` method.
 
 ### Bug fixes
@@ -27,7 +26,6 @@
 -	Without `ylim`, the `plot` methods of `cdda.indep` and `cdda.vardist` now scale the y-axis to the plotted statistics and include zero (previously, a fixed padding of 0.1 flattened small statistics such as Hyvarinen-Smith tanh differences).
 -	The Breusch-Pagan decision in `dda.bagging` now uses the standard Breusch-Pagan tests of the target and alternative models (previously, the robust tests).
 -	Loading the package no longer resets the graphics layout or opens a graphics device (`Rplots.pdf`).
--	The help pages of `dda.vardist`, `dda.resdist`, and `cdda.vardist` now explain the statistic labels.
 -	Various minor documentation changes and clarifications.
 
 

@@ -99,8 +99,8 @@ test_that("dda.vardist print works (unconditional)", {
 test_that("dda.vardist print uses the statistic labels", {
   out <- dda.vardist(y ~ x, pred = "x", data = data.frame(x = x, y = y), B = 20)
   printed <- capture.output(print(out))
-  for (lab in c("CoSk", "HS.CoSk", "CoKurt", "CC.CoKurt", "Rtanh")) {
-    expect_true(any(grepl(paste0("^", lab, " "), printed)), info = lab)
+  for (lab in c("Co-Skewness", "Hyvarinen-Smith (Co-Skewness)", "Co-Kurtosis", "Chen-Chan (Co-Kurtosis)", "Hyvarinen-Smith (tanh)")) {
+    expect_true(any(startsWith(printed, paste0(lab, " "))), info = lab)
   }
 })
 

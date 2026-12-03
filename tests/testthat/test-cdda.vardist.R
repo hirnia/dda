@@ -197,13 +197,13 @@ test_that("cdda.vardist rejects a moderator that is neither numeric nor a factor
 test_that("cdda.vardist summary and plot use the statistic labels", {
   out <- cdda.vardist(m, pred = "x", mod = "z", modval = c(-1, 1), data = dat, B = 10)
   printed <- capture.output(summary(out, coskew = TRUE, cokurt = TRUE))
-  for (lab in c("CoSk differences", "HS.CoSk differences", "CoKurt differences",
-                "CC.CoKurt differences", "Rtanh differences")) {
+  for (lab in c("Co-Skewness differences", "Hyvarinen-Smith (Co-Skewness) differences", "Co-Kurtosis differences",
+                "Chen-Chan (Co-Kurtosis) differences", "Hyvarinen-Smith (tanh) differences")) {
     expect_true(any(grepl(lab, printed, fixed = TRUE)), info = lab)
   }
   pdf(NULL)
   on.exit(dev.off(), add = TRUE)
-  for (s in c("CoSk", "CoKurt", "HS.CoSk", "CC.CoKurt", "Rtanh", "rhs")) {
+  for (s in c("coskew", "cokurt", "rhs", "rcc", "rtanh")) {
     expect_no_error(plot(out, stat = s))
   }
   expect_error(plot(out, stat = "RHS"), "stat must be one of")

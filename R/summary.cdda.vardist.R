@@ -11,12 +11,12 @@
 #'   separate D'Agostino skewness tests should be returned when using
 #'   \code{summary}, default is \code{TRUE}.
 #' @param coskew A logical value indicating whether co-skewness differences
-#'   (CoSk and HS.CoSk) should be returned when using \code{summary}, default is \code{FALSE}.
+#'   (co-skewness and Hyvarinen-Smith co-skewness) should be returned when using \code{summary}, default is \code{FALSE}.
 #' @param kurt A logical value indicating whether excess kurtosis differences
 #'   and Anscombe-Glynn kurtosis tests should be returned when using
 #'   \code{summary}, default is \code{TRUE}.
 #' @param cokurt A logical value indicating whether co-kurtosis differences
-#'   (CoKurt, CC.CoKurt, and Rtanh) should be returned when using \code{summary}, default is \code{FALSE}.
+#'   (co-kurtosis, Chen-Chan co-kurtosis, and Hyvarinen-Smith tanh) should be returned when using \code{summary}, default is \code{FALSE}.
 #' @param ... Additional arguments to be passed to the function.
 #'
 #' @export
@@ -49,9 +49,7 @@ summary.cdda.vardist <- function(object,
 
   ## NEW 0.2.0: reading of the separate normality tests
   sep.note <- paste0("Note: A model is supported when its predictor deviates from normality\n",
-                     "      and its outcome does not. The predictor is ", cdda.output$df.original$pred.name,
-                     " in the target model\n",
-                     "      and ", cdda.output$df.original$response.name, " in the alternative model.\n")
+                     "      and its outcome does not.\n")
 
     if (skew == TRUE){
 
@@ -108,7 +106,7 @@ summary.cdda.vardist <- function(object,
 
   if (coskew == TRUE){
 
-    if(is.null(cdda.output[[1]][[1]]$cor12diff)) { stop("CoSk differences not found.") }
+    if(is.null(cdda.output[[1]][[1]]$cor12diff)) { stop("Co-Skewness differences not found.") }
     hoctests.skew <-  matrix(NA, length(mod.names), 6)
 
     for(i in seq_along(mod.names)){
@@ -119,7 +117,7 @@ summary.cdda.vardist <- function(object,
 
     cat(boot.print)
 
-    cat("CoSk differences", "\n")
+    cat("Co-Skewness differences", "\n")
 
     rownames(hoctests.skew) <- mod.names
     colnames(hoctests.skew) <- rep(c("diff", "lower", "upper"), 2)
@@ -127,9 +125,9 @@ summary.cdda.vardist <- function(object,
     cdda.print.table(hoctests.skew)
     cat("\n")
 
-    if(cdda.output[[1]][[1]]$boot.warning) { cat("Warning: Excess-kurtosis values of", varnames[2], "and", varnames[1], "have unequal signs", "\n", "        CoKurt should also be computed for the model", varnames[1], "->", varnames[2], "\n") }
+    if(cdda.output[[1]][[1]]$boot.warning) { cat("Warning: Excess-kurtosis values of", varnames[2], "and", varnames[1], "have unequal signs", "\n", "        Co-Kurtosis should also be computed for the model", varnames[1], "->", varnames[2], "\n") }
 
-    ### HS.CoSk ### ------------------------------------------------------------
+    ### Hyvarinen-Smith Co-Skewness ### -----------------------------------------
     rhs <- matrix(NA, length(mod.names), 6)
 
     for (i in seq_along(mod.names)) {
@@ -140,7 +138,7 @@ summary.cdda.vardist <- function(object,
     rownames(rhs) <- mod.names
     colnames(rhs) <- rep(c("diff", "lower", "upper"), 2)
 
-    cat("HS.CoSk differences", "\n")
+    cat("Hyvarinen-Smith (Co-Skewness) differences", "\n")
     cdda.print.table(rhs)
 
     cat("---", "\n")
@@ -203,7 +201,7 @@ summary.cdda.vardist <- function(object,
 
     if (cokurt == TRUE){
 
-    ### CoKurt ### -------------------------------------------------------------
+    ### Co-Kurtosis ### --------------------------------------------------------
 
     hoctests.kurt <-  matrix(NA, length(mod.names), 6)
 
@@ -217,14 +215,14 @@ summary.cdda.vardist <- function(object,
 
     cat(boot.print)
 
-    cat("CoKurt differences", "\n")
+    cat("Co-Kurtosis differences", "\n")
 
     cdda.print.table(hoctests.kurt)
     cat("---", "\n")
 
-    if(cdda.output[[1]][[1]]$boot.warning) { cat("Warning: Excess-kurtosis values of", varnames[2], "and", varnames[1], "have unequal signs", "\n", "        CoKurt should also be computed for the model", varnames[1], "->", varnames[2], "\n") }
+    if(cdda.output[[1]][[1]]$boot.warning) { cat("Warning: Excess-kurtosis values of", varnames[2], "and", varnames[1], "have unequal signs", "\n", "        Co-Kurtosis should also be computed for the model", varnames[1], "->", varnames[2], "\n") }
 
-    ### CC.CoKurt ### ----------------------------------------------------------
+    ### Chen-Chan Co-Kurtosis ### ----------------------------------------------
 
     rcc <- matrix(NA, length(mod.names), 6)
 
@@ -238,12 +236,12 @@ summary.cdda.vardist <- function(object,
 
     cat(boot.print)
 
-    cat("CC.CoKurt differences", "\n")
+    cat("Chen-Chan (Co-Kurtosis) differences", "\n")
     cdda.print.table(rcc)
 
     cat("---", "\n")
 
-    ### Rtanh ### --------------------------------------------------------------
+    ### Hyvarinen-Smith tanh ### -----------------------------------------------
 
     rtanh <- matrix(NA, length(mod.names), 6)
 
@@ -258,7 +256,7 @@ summary.cdda.vardist <- function(object,
 
     cat(boot.print)
 
-    cat("Rtanh differences", "\n")
+    cat("Hyvarinen-Smith (tanh) differences", "\n")
     cdda.print.table(rtanh)
 
     cat("---", "\n")

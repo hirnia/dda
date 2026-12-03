@@ -1,7 +1,6 @@
 ## OLD (none)
 ## NEW 0.2.0
-## Edited in the roxygen block below: new @details with the statistic labels
-## (CoSk, CoKurt, HS.CoSk, CC.CoKurt, Rtanh), and Chen & Chan (2013) and
+## Edited in the roxygen block below: new @details, and Chen & Chan (2013) and
 ## Hyvarinen & Smith (2013) in @references.
 
 #' @title Conditional Direction Dependence Analysis: Variable Distributions
@@ -40,17 +39,6 @@
 #'   variables switch (purified against the moderator and the product of
 #'   moderator and outcome); values > 0 suggest \code{y -> x}.
 #'
-#'   The joint higher moment statistics returned by \code{summary} and drawn
-#'   by \code{plot} are labelled as follows:
-#'   \itemize{
-#'     \item \code{CoSk}: co-skewness difference.
-#'     \item \code{CoKurt}: co-kurtosis difference.
-#'     \item \code{HS.CoSk}: Hyvarinen-Smith co-skewness (Hyvarinen & Smith, 2013).
-#'     \item \code{CC.CoKurt}: Chen-Chan co-kurtosis (Chen & Chan, 2013).
-#'     \item \code{Rtanh}: Hyvarinen-Smith hyperbolic tangent (Hyvarinen & Smith, 2013).
-#'   }
-#'   Wiedermann and von Eye (2025, Chapter 3) give the definitions.
-#'
 #' @examples
 #' set.seed(321)
 #' n <- 700
@@ -84,16 +72,16 @@
 #' # Note: Only 50 bootstrap samples are generated here to lower computation time
 #'
 #' print(result)
-#' summary(result, skew = FALSE, kurt = FALSE, coskew = TRUE)
-#' plot(result, stat = "HS.CoSk")
+#' summary(result, skew = FALSE, coskew = TRUE, kurt = FALSE, cokurt = FALSE)
+#' plot(result, stat = "rhs")
 #'
 #' \dontrun{
 #'
 #' result <- cdda.vardist(m, pred = "x", mod = "z", B = 500,
 #'                        modval = c(-1, 1), data = d)
 #'
-#' summary(result, coskew = TRUE, cokurt = TRUE)
-#' plot(result, stat = "Rtanh")
+#' summary(result, skew = FALSE, coskew = TRUE, kurt = FALSE, cokurt = TRUE)
+#' plot(result, stat = "rtanh")
 #' }
 #'
 #' @references Wiedermann, W., & von Eye, A. (2025). \emph{Direction Dependence Analysis: Foundations and Statistical Methods}. Cambridge, UK: Cambridge University Press.
