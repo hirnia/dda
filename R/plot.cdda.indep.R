@@ -5,7 +5,7 @@
 #' @name plot.cdda.indep
 #'
 #' @param stat A character indicating the CDDA statistic to be plotted with
-#'   the options \code{c("hsic.diff", "dcor.diff", "mi.diff")}.
+#'   the options \code{c("hsic.diff", "dcor.diff")}.
 #' @param ylim A numeric vector of length 2 indicating the y-axis limits.
 #'   If \code{NULL}, the function will set the limits automatically.
 #' @param ... Additional arguments to be passed to the function.
@@ -23,10 +23,10 @@ plot.cdda.indep <- function(x = NULL,
   on.exit(par(oldpar))
 
   if(is.null(stat)){
-    stop("stat argument must be specified. as 'hsic.diff', 'dcor.diff', or 'mi.diff'")
+    stop("stat argument must be specified as 'hsic.diff' or 'dcor.diff'.")
   }
-  if(stat != "hsic.diff" & stat != "dcor.diff" & stat != "mi.diff"){
-    stop("stat must be one of 'hsic.diff', 'dcor.diff', or 'mi.diff'.")
+  if(stat != "hsic.diff" & stat != "dcor.diff"){
+    stop("stat must be one of 'hsic.diff' or 'dcor.diff'.")
   }
 
   obj <- x
@@ -93,9 +93,9 @@ plot.cdda.indep <- function(x = NULL,
     stop("Difference statistics not found, set 'diff = TRUE'.")
   }
 
-  stat.row <- c(hsic.diff = "HSIC", dcor.diff = "dCor", mi.diff = "MI")[[stat]]
+  stat.row <- c(hsic.diff = "HSIC", dcor.diff = "dCor")[[stat]]
   out <- t(sapply(obj$cdda.diff$diff, function(d) d[stat.row, ]))
-  y.title <- paste0(c(HSIC = "HSIC", dCor = "dCor", MI = "Mutual Information")[[stat.row]],
+  y.title <- paste0(c(HSIC = "HSIC", dCor = "dCor")[[stat.row]],
                     " Differences (", ci.level, "% CI)")
 
   ## OLD

@@ -16,13 +16,18 @@
 #'   all DDA statistics available in the input object.
 #' @param digits Integer. Number of decimal places used for rounding the
 #'   proportions (default: 2).
+#' @param alpha Numeric. Significance level used for decisions based on
+#'   p-values. If \code{NULL} (default), the \code{alpha} of
+#'   \code{\link{dda.bagging}} is used.
 #' @param ... Additional arguments to be passed to the function.
 #'
-#' @details Decisions based on p-values use the significance level set by the
-#'   \code{alpha} argument of \code{\link{dda.bagging}} (default: 0.05),
-#'   which the header of the output reports. Decisions based on bootstrap
-#'   confidence intervals of difference statistics use the confidence level
-#'   (\code{conf.level}) of the original DDA call. Confounding is a possible
+#' @details Decisions based on p-values use \code{alpha}, which the header of
+#'   the output reports. When \code{alpha} differs from the value used in
+#'   \code{dda.bagging}, the decisions are recomputed from the stored results
+#'   of the bootstrap samples; no resampling is repeated. Decisions based on
+#'   bootstrap confidence intervals of difference statistics use the
+#'   confidence level (\code{conf.level}) of the original DDA call and do not
+#'   change with \code{alpha}. Confounding is a possible
 #'   decision only for the separate independence tests of \code{dda.indep}.
 #'   The decision rules are listed in the details of \code{\link{dda.bagging}}.
 #'
@@ -45,12 +50,30 @@
 #' ## third moment statistics only
 #' summary(bagged, show = c("skew", "coskew"))
 #'
+#' ## decisions of the separate tests at alpha = 0.10
+#' summary(bagged, show = c("skew", "kurt"), alpha = 0.10)
+#'
 #' @export
 #' @rdname summary.dda.bagging
 #' @method summary dda.bagging
-summary.dda.bagging <- function(object, show = NULL, digits = 2, ...){
+summary.dda.bagging <- function(object, show = NULL, digits = 2, alpha = NULL, ...){
 
-  props <- object$decision.proportions
+  ## OLD
+  ## props <- object$decision.proportions
+  ## NEW 0.2.0
+  alpha.source <- "set in summary"
+  if (is.null(alpha)) {
+    alpha <- object$alpha
+    alpha.source <- "set in dda.bagging"
+  }
+  if (!is.numeric(alpha) || length(alpha) != 1 || alpha <= 0 || alpha >= 1) {
+    stop("alpha must be a single number between 0 and 1.")
+  }
+  if (isTRUE(all.equal(alpha, object$alpha))) {
+    props <- object$decision.proportions
+  } else {
+    props <- bag.decisions(object$bagged.results, alpha)$decision.proportions
+  }
   varnames <- object$aggregated.stats$var.names
 
   groups <- list(hsic   = c("hsic", "hsic.diff"),
@@ -109,7 +132,7 @@ summary.dda.bagging <- function(object, show = NULL, digits = 2, ...){
   cat("\n")
   cat(paste("BOOTSTRAP AGGREGATED DDA:", type), "\n")
   cat(paste("Number of bootstrap samples:", object$n.valid.iterations), "\n")
-  cat(paste("Proportion of model selection decisions (alpha = ", object$alpha, ", set in dda.bagging):", sep = ""), "\n", "\n")
+  cat(paste("Proportion of model selection decisions (alpha = ", alpha, ", ", alpha.source, "):", sep = ""), "\n", "\n")
 
   print.default(format(out, nsmall = digits), print.gap = 2L, quote = FALSE)
 

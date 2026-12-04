@@ -105,3 +105,17 @@ test_that("rows follow the order of the base print methods", {
 test_that("digits sets the decimal places", {
   expect_output(summary(bag.indep, digits = 3), regexp = "[0-9]\\.[0-9]{3}")
 })
+
+test_that("summary recomputes decisions with its own alpha", {
+  base <- dda.vardist(y ~ x, pred = "x", data = d, B = 10)
+  set.seed(11); bag.05 <- dda.bagging(base, data = d, iter = 10, alpha = 0.05, progress = FALSE)
+  set.seed(11); bag.10 <- dda.bagging(base, data = d, iter = 10, alpha = 0.10, progress = FALSE)
+  props <- NULL
+  out <- capture.output(props <- summary(bag.05, alpha = 0.10))
+  expect_equal(props, bag.10$decision.proportions)
+  expect_true(any(grepl("alpha = 0.1, set in summary", out, fixed = TRUE)))
+  out <- capture.output(props <- summary(bag.05))
+  expect_equal(props, bag.05$decision.proportions)
+  expect_true(any(grepl("alpha = 0.05, set in dda.bagging", out, fixed = TRUE)))
+  expect_error(summary(bag.05, alpha = 1.5), "alpha must be a single number")
+})

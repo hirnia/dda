@@ -36,7 +36,7 @@
 #'       whether separate homoscedasticity tests should be returned in the
 #'       output. Default is \code{FALSE}.
 #'   }
-#' @param diff        A logical value indicating whether differences in HSIC, dCor, and MI values should be computed. Bootstrap confidence intervals are computed using B bootstrap samples.
+#' @param diff        A logical value indicating whether differences in HSIC and dCor values should be computed. Bootstrap confidence intervals are computed using B bootstrap samples.
 #' @param nlfun Determines handling of non-linear correlation tests
 #'   depending on the function used:
 #'   \itemize{
@@ -57,8 +57,8 @@
 #'
 #' @return A list of class \code{cdda.indep} containing the results of
 #'   CDDA independence tests for pre-specified moderator values. When
-#'   \code{diff = TRUE} the element \code{cdda.diff} holds one matrix of HSIC,
-#'   dCor and MI differences (estimate and CI limits) per moderator value.
+#'   \code{diff = TRUE} the element \code{cdda.diff} holds one matrix of HSIC
+#'   and dCor differences (estimate and CI limits) per moderator value.
 #'
 #' @details At each moderator value the target model is estimated from
 #'   variables purified against the moderator and the product of moderator and
@@ -113,7 +113,7 @@
 #'
 #' print(result)
 #' summary(result, nlfun = FALSE, hetero = TRUE, hsic = TRUE, hsic.diff = FALSE,
-#'         dcor = TRUE, dcor.diff = FALSE, mi.diff = FALSE)
+#'         dcor = TRUE, dcor.diff = FALSE)
 #' plot(result, stat = "dcor.diff")
 #'
 #' \dontrun{
@@ -131,7 +131,7 @@
 #'                      B = 500)
 #'
 #' summary(result, nlfun = FALSE, hetero = FALSE, hsic = FALSE, hsic.diff = TRUE,
-#'         dcor = FALSE, dcor.diff = TRUE, mi.diff = TRUE)
+#'         dcor = FALSE, dcor.diff = TRUE)
 #' plot(result, stat = "hsic.diff")
 #' }
 #'
@@ -246,48 +246,10 @@ cdda.indep <- function(
 
   boot.cdda <- function(dat, g){
     dat <- dat[g, ]
-    ## NEW 0.2.0
-    ## mi.dat <- dat[!duplicated(g), ]  # distinct rows; repeated rows sit at distance zero
     hsic <- function(a, b) dHSIC::dhsic.test(a, b, method = "gamma")$statistic
     c(hsic(dat$ry.alt, dat$e.alt) - hsic(dat$rx.tar, dat$e.tar),
-      dccpp::dcor(dat$ry.alt, dat$e.alt) - dccpp::dcor(dat$rx.tar, dat$e.tar),
-      # OLD: MI difference from marginal entropies (Hyvarinen & Smith, 2013). The
-      # joint-entropy term of the two purified pairs is not included.
-      # NEW 0.2.0: MI estimated directly for each model (Kraskov et al., 2004).
-      ## OLD
-      (max.entropy(dat$ry.alt) + max.entropy(dat$e.alt)) -
-        (max.entropy(dat$rx.tar) + max.entropy(dat$e.tar)))
-      ## NEW 0.2.0
-      ## mi.ksg(mi.dat$ry.alt, mi.dat$e.alt) - mi.ksg(mi.dat$rx.tar, mi.dat$e.tar))
+      dccpp::dcor(dat$ry.alt, dat$e.alt) - dccpp::dcor(dat$rx.tar, dat$e.tar))
   }
-
-  max.entropy <- function(x){
-    sdx <- sd(x)
-    x  <- as.vector(scale(x))
-    k1 <- 79.047
-    k2 <- 7.412889
-    g  <- 0.37457
-    GaussE <- log(2*pi)/2+1/2
-    NegE <- k1 * (mean(log(cosh(x))) - g)^2 + k2 * mean(x * exp(-x^2/2))^2
-    GaussE - NegE + log(sdx)
-  }
-
-  ## NEW 0.2.0
-  ## Kraskov, Stoegbauer, & Grassberger (2004) estimator 1 (eq. 8), maximum norm
-  ## mi.ksg <- function(u, e, k = 3){
-  ##   u <- as.vector(scale(u))
-  ##   e <- as.vector(scale(e))
-  ##   n <- length(u)
-  ##   nu <- ne <- numeric(n)
-  ##   for (i in 1:n) {
-  ##     du <- abs(u - u[i])
-  ##     de <- abs(e - e[i])
-  ##     eps <- sort(pmax(du, de), partial = k + 1)[k + 1]  # distance to the k-th neighbour
-  ##     nu[i] <- sum(du < eps) - 1
-  ##     ne[i] <- sum(de < eps) - 1
-  ##   }
-  ##   digamma(k) + digamma(n) - mean(digamma(nu + 1) + digamma(ne + 1))
-  ## }
 
   cdda.diff <- function(rx.tar, ry.tar, rx.alt, ry.alt){
     dat <- data.frame(rx.tar = rx.tar,
@@ -309,11 +271,11 @@ cdda.indep <- function(
       type <- "perc"
     }
 
-    ci <- suppressWarnings(t(sapply(1:3, function(k)
+    ci <- suppressWarnings(t(sapply(1:2, function(k)
       boot::boot.ci(boot.res, conf = conf.level, type = type, index = k)[[4]][4:5])))
 
     out <- cbind(boot.res$t0, ci)
-    dimnames(out) <- list(c("HSIC", "dCor", "MI"), c("estimate", "lower", "upper"))
+    dimnames(out) <- list(c("HSIC", "dCor"), c("estimate", "lower", "upper"))
     out
   }
 

@@ -166,16 +166,16 @@ test_that("cdda.indep returns one difference matrix per moderator value", {
   out <- cdda.indep(m, pred = "x", mod = "z", modval = c(-1, 1), data = dat,
                     diff = TRUE, B = 20)
   expect_named(out$cdda.diff$diff, c("ModVal -1", "ModVal 1"))
-  expect_equal(dim(out$cdda.diff$diff[[1]]), c(3, 3))
+  expect_equal(rownames(out$cdda.diff$diff[[1]]), c("HSIC", "dCor"))
   expect_null(out$cdda.target[[1]]$out.diff)
   expect_output(summary(out, hsic.diff = TRUE, dcor.diff = TRUE),
                 "Values > 0 suggest x -> y", fixed = TRUE)
-  expect_output(summary(out, hsic = FALSE, dcor = FALSE, mi.diff = TRUE),
-                "Mutual Information Differences", fixed = TRUE)
+  expect_warning(capture.output(summary(out, hsic = FALSE, dcor = FALSE, mi.diff = TRUE)),
+                 "MI differences are not computed")
   pdf(NULL)
   on.exit(dev.off(), add = TRUE)
   expect_no_error(plot(out, stat = "hsic.diff"))
-  expect_no_error(plot(out, stat = "mi.diff"))
+  expect_error(plot(out, stat = "mi.diff"), "stat must be one of")
 })
 
 test_that("cdda.indep HSIC and dCor differences are positive when x -> y and negative when y -> x", {
@@ -223,24 +223,3 @@ test_that("cdda.indep rejects a moderator that is neither numeric nor a factor",
                "Specified moderator not found")
 })
 
-test_that("cdda.indep MI differences point to the true direction on average over moderator values", {
-  skip_on_cran()
-  set.seed(2026)
-  n.s <- 1000
-  z.s <- rnorm(n.s)
-  mi.mean <- function(out) mean(sapply(out$cdda.diff$diff, function(d) d["MI", "estimate"]))
-
-  x.s <- rchisq(n.s, df = 4) - 4
-  y.s <- x.s + 0.3 * x.s * z.s + rnorm(n.s)
-  d.xy <- data.frame(x = x.s, y = y.s, z = z.s)
-  out.xy <- cdda.indep(lm(y ~ x * z, data = d.xy), pred = "x", mod = "z",
-                       modval = c(-1, 0, 1), data = d.xy, diff = TRUE, B = 10)
-  expect_gt(mi.mean(out.xy), 0)
-
-  y.r <- rchisq(n.s, df = 4) - 4
-  x.r <- y.r + 0.3 * y.r * z.s + rnorm(n.s)
-  d.yx <- data.frame(x = x.r, y = y.r, z = z.s)
-  out.yx <- cdda.indep(lm(y ~ x * z, data = d.yx), pred = "x", mod = "z",
-                       modval = c(-1, 0, 1), data = d.yx, diff = TRUE, B = 10)
-  expect_lt(mi.mean(out.yx), 0)
-})

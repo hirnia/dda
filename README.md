@@ -54,7 +54,7 @@ m <- lm(y ~ x*z, data = dat)
 mean.indep <- cdda.indep(m, pred = "x", mod = "z", data = dat, nlfun = 2,
                           modval = "mean", diff = TRUE, hetero = TRUE)
 
-summary(mean.indep, hsic.diff = TRUE, dcor.diff = TRUE, mi.diff = TRUE)
+summary(mean.indep, hsic.diff = TRUE, dcor.diff = TRUE)
 plot(mean.indep, stat = "hsic.diff")
 ```
 

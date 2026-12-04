@@ -18,7 +18,8 @@
 #'   original DDA model (outcome, predictor, and any covariates).
 #' @param iter Number of bootstrap samples (default: 100).
 #' @param alpha Numeric. Significance level used for causal model selection
-#'   (default: 0.05). \code{summary} and \code{ols.summary} use this value.
+#'   (default: 0.05). \code{ols.summary} uses this value; \code{summary}
+#'   uses it unless its own \code{alpha} is given.
 #' @param agg.stat Character. Specifies the method used for aggregating test
 #'   statistics and model coefficients across bootstrap samples. Must be
 #'   one of the following specifications \code{c("mean", "median",
@@ -312,23 +313,9 @@ dda.bagging <- function(dda.result,
 
   ### --- model selection decisions and their proportions
 
-  tests <- names(dda.decisions(results[[1]], alpha))
-  decisions <- matrix(NA, nrow = n.valid, ncol = length(tests), dimnames = list(NULL, tests))
-  for (i in 1:n.valid) decisions[i, ] <- dda.decisions(results[[i]], alpha)[tests]
-
-  if (inherits(dda.result, "dda.indep")) {
-    levs <- c("Target", "Alternative", "Confounding", "Undecided")
-  } else {
-    levs <- c("Target", "Alternative", "Undecided")
-  }
-
-  props <- matrix(NA, nrow = ncol(decisions), ncol = length(levs),
-                  dimnames = list(colnames(decisions), levs))
-  for (test in colnames(decisions)) {
-    dec <- decisions[, test]
-    dec <- dec[!is.na(dec)]
-    for (lev in levs) props[test, lev] <- mean(dec == lev)
-  }
+  dec <- bag.decisions(results, alpha) # 0.2.0
+  decisions <- dec$decisions
+  props <- dec$decision.proportions
 
   ### --- output
 
@@ -579,6 +566,44 @@ agg.p <- function(p){
   if (any(p == 0)) return(0)
 
   unname(harmonicmeanp::p.hmp(p, L = length(p), multilevel = FALSE))
+}
+
+
+#' @title Model Selection Decisions Across Bootstrap Samples
+#'
+#' @description Applies \code{dda.decisions} to every bootstrap sample and
+#'   computes the proportion of each decision per test. Used by
+#'   \code{dda.bagging} and by \code{summary} when \code{alpha} is changed.
+#'
+#' @param results A list of DDA results, one per bootstrap sample.
+#' @param alpha Numeric. Significance level.
+#'
+#' @return A list with the matrix of decisions and the matrix of decision
+#'   proportions.
+#'
+#' @keywords internal
+#' @noRd
+bag.decisions <- function(results, alpha){
+
+  tests <- names(dda.decisions(results[[1]], alpha))
+  decisions <- matrix(NA, nrow = length(results), ncol = length(tests), dimnames = list(NULL, tests))
+  for (i in seq_along(results)) decisions[i, ] <- dda.decisions(results[[i]], alpha)[tests]
+
+  if (inherits(results[[1]], "dda.indep")) {
+    levs <- c("Target", "Alternative", "Confounding", "Undecided")
+  } else {
+    levs <- c("Target", "Alternative", "Undecided")
+  }
+
+  props <- matrix(NA, nrow = ncol(decisions), ncol = length(levs),
+                  dimnames = list(colnames(decisions), levs))
+  for (test in colnames(decisions)) {
+    dec <- decisions[, test]
+    dec <- dec[!is.na(dec)]
+    for (lev in levs) props[test, lev] <- mean(dec == lev)
+  }
+
+  list(decisions = decisions, decision.proportions = props)
 }
 
 

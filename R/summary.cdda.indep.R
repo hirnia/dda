@@ -18,9 +18,6 @@
 #' @param dcor.diff A logical value indicating whether dCor difference
 #'   statistics should be returned when using \code{summary}, default is
 #'   \code{FALSE}.
-#' @param mi.diff A logical value indicating whether Mutual Information (MI)
-#'   difference statistics should be returned when using \code{summary},
-#'   default is \code{FALSE}.
 #' @param ... Additional arguments to be passed to the function.
 #'
 #' @export
@@ -33,7 +30,6 @@ summary.cdda.indep <- function(object,
                                hsic.diff = FALSE,
                                dcor = TRUE,
                                dcor.diff = FALSE,
-                               mi.diff = FALSE,
                                ...
                                ){
 
@@ -287,7 +283,7 @@ summary.cdda.indep <- function(object,
   ##
   ## }
   ## NEW 0.2.0
-  if (mi.diff == TRUE) show.diff("MI", "Mutual Information Differences")
+  if (isTRUE(list(...)$mi.diff)) warning("MI differences are not computed for cdda.indep objects.", call. = FALSE)
 }
 
 
