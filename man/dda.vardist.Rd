@@ -55,17 +55,6 @@ When covariates are included in the target model (e.g., when
   selecting between the models \code{y ~ x + z} and \code{x ~ y + z},
   where \code{z} represents a covariate), their effects are partialled out
   before the DDA test statistics are computed.
-
-  The joint higher moment statistics are labelled as follows; values > 0
-  suggest \code{x -> y}:
-  \itemize{
-    \item \code{CoSk}: co-skewness difference.
-    \item \code{CoKurt}: co-kurtosis difference.
-    \item \code{HS.CoSk}: Hyvarinen-Smith co-skewness (Hyvarinen & Smith, 2013).
-    \item \code{CC.CoKurt}: Chen-Chan co-kurtosis (Chen & Chan, 2013).
-    \item \code{Rtanh}: Hyvarinen-Smith hyperbolic tangent (Hyvarinen & Smith, 2013).
-  }
-  Wiedermann and von Eye (2025, Chapter 3) give the definitions.
 }
 \examples{
 set.seed(123)

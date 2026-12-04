@@ -4,7 +4,7 @@
 \alias{summary.dda.bagging}
 \title{Summary Method for Bootstrap Aggregated DDA Objects}
 \usage{
-\method{summary}{dda.bagging}(object, show = NULL, digits = 2, ...)
+\method{summary}{dda.bagging}(object, show = NULL, digits = 2, alpha = NULL, ...)
 }
 \arguments{
 \item{object}{An object of class \code{dda.bagging}
@@ -21,6 +21,10 @@ all DDA statistics available in the input object.}
 \item{digits}{Integer. Number of decimal places used for rounding the
 proportions (default: 2).}
 
+\item{alpha}{Numeric. Significance level used for decisions based on
+p-values. If \code{NULL} (default), the \code{alpha} of
+\code{\link{dda.bagging}} is used.}
+
 \item{...}{Additional arguments to be passed to the function.}
 }
 \value{
@@ -33,9 +37,16 @@ confounding, or undecided) across the bootstrap samples for bootstrap
 aggregated Direction Dependence Analysis (DDA) objects.
 }
 \details{
-Confounding is a possible decision only for the separate
-  independence tests of \code{dda.indep}. The decision rules are listed in
-  the details of \code{\link{dda.bagging}}.
+Decisions based on p-values use \code{alpha}, which the header of
+  the output reports. When \code{alpha} differs from the value used in
+  \code{dda.bagging}, the decisions are recomputed from the stored results
+  of the bootstrap samples; no resampling is repeated. Decisions based on
+  bootstrap confidence intervals use the \code{1 - alpha} intervals
+  computed in \code{dda.bagging}; \code{alpha} in \code{summary} does not
+  change them, which would require running \code{dda.bagging} again with
+  the new \code{alpha}. Confounding is a possible
+  decision only for the separate independence tests of \code{dda.indep}.
+  The decision rules are listed in the details of \code{\link{dda.bagging}}.
 }
 \examples{
 set.seed(123)
@@ -49,9 +60,12 @@ base.model <- dda.vardist(y ~ x, pred = "x", data = d, B = 10)
 bagged <- dda.bagging(base.model, data = d, iter = 10, progress = FALSE)
 
 ## proportion of model selection decisions across bootstrap samples
-summary(bagged)
+summary(bagged, show = c("skew", "kurt", "coskew", "cokurt"))
 
 ## third moment statistics only
 summary(bagged, show = c("skew", "coskew"))
+
+## decisions of the separate tests at alpha = 0.10
+summary(bagged, show = c("skew", "kurt"), alpha = 0.10)
 
 }

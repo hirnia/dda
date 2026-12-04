@@ -72,9 +72,10 @@ objects.
 \details{
 For each coefficient the table reports the aggregated point
   estimates, the bootstrap percentile confidence intervals for the estimates
-  (confidence level \code{1 - alpha}, with \code{alpha} as used in
-  \code{dda.bagging}), and the proportion of bootstrap samples in which the
-  regression coefficients are significant at the \code{alpha} level.
+  (confidence level \code{1 - alpha}), and the proportion of bootstrap
+  samples in which the regression coefficients are significant at the
+  \code{alpha} level. \code{alpha} is the significance level set by the
+  \code{alpha} argument of \code{\link{dda.bagging}} (default: 0.05).
 }
 \examples{
 set.seed(123)

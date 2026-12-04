@@ -158,7 +158,9 @@ At each moderator value the target model is estimated from
   against the moderator and the product of moderator and outcome.
   Difference statistics compare these two models: independence of the
   alternative model minus independence of the target model, so values > 0
-  suggest the target model.
+  suggest the target model. MI is estimated for each model with the
+  nearest-neighbour estimator of Kraskov, Stoegbauer, and Grassberger (2004)
+  with \code{k = 3} neighbours.
 }
 \examples{
 set.seed(321)
@@ -204,7 +206,8 @@ result <- cdda.indep(m,
 # below are bounded at 0.33; raise B for statistical inference.
 
 print(result)
-summary(result, hetero = TRUE)
+summary(result, nlfun = FALSE, hetero = TRUE, hsic = TRUE, hsic.diff = FALSE,
+        dcor = TRUE, dcor.diff = FALSE, mi.diff = FALSE)
 plot(result, stat = "dcor.diff")
 
 \dontrun{
@@ -221,13 +224,18 @@ result <- cdda.indep(m,
                      nlfun = 2,
                      B = 500)
 
-summary(result, hsic.diff = TRUE, dcor.diff = TRUE, mi.diff = TRUE)
+summary(result, nlfun = FALSE, hetero = FALSE, hsic = FALSE, hsic.diff = TRUE,
+        dcor = FALSE, dcor.diff = TRUE, mi.diff = TRUE)
 plot(result, stat = "hsic.diff")
 }
 
 }
 \references{
 Wiedermann, W., & von Eye, A. (2025). \emph{Direction Dependence Analysis: Foundations and Statistical Methods}. Cambridge, UK: Cambridge University Press.
+
+Kraskov, A., Stoegbauer, H., & Grassberger, P. (2004). Estimating mutual
+information. \emph{Physical Review E, 69}(6), 066138.
+\doi{10.1103/PhysRevE.69.066138}
 }
 \seealso{
 \code{\link{dda.indep}} for an unconditional version.

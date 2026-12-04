@@ -32,7 +32,9 @@ original DDA model (outcome, predictor, and any covariates).}
 \item{iter}{Number of bootstrap samples (default: 100).}
 
 \item{alpha}{Numeric. Significance level used for causal model selection
-(default: 0.05).}
+(default: 0.05). Within each bootstrap sample the DDA call is run with
+\code{conf.level = 1 - alpha}. \code{ols.summary} uses this value;
+\code{summary} uses it unless its own \code{alpha} is given.}
 
 \item{agg.stat}{Character. Specifies the method used for aggregating test
 statistics and model coefficients across bootstrap samples. Must be
@@ -139,9 +141,12 @@ Separate normality tests (\code{dda.vardist}: outcome and predictor;
   \item \code{p.yx <= alpha} and \code{p.xy > alpha}: alternative model
   \item otherwise: undecided
 }
-For \code{dda.resdist} with \code{prob.trans = TRUE} the target and
-alternative residual p-values swap roles in these rules
-(\code{p.yx <= alpha} and \code{p.xy > alpha}: target model).
+For \code{dda.resdist} with \code{prob.trans = TRUE} the separate tests
+follow the modified rules of Wiedermann and von Eye (2025, Section 4.1.3):
+after the probability integral transformation the errors of the correct
+model deviate from normality and the errors of the mis-specified model
+are closer to normality, so the target and alternative residual p-values
+swap roles (\code{p.yx <= alpha} and \code{p.xy > alpha}: target model).
 
 Separate independence tests (\code{dda.indep}: HSIC, dCor, Breusch-Pagan
 tests, and non-linear correlation tests using the smallest of the three
@@ -154,19 +159,23 @@ non-linear correlation tests):
   \item \code{p.yx > alpha} and \code{p.xy > alpha}: undecided
 }
 
-Asymptotic skewness and kurtosis difference tests (\code{dda.resdist}):
+Difference statistics (all three functions):
 \itemize{
-  \item \code{p <= alpha} and difference \code{> 0}: target model
-  \item \code{p <= alpha} and difference \code{< 0}: alternative model
-  \item otherwise: undecided
+  \item bootstrap confidence interval above zero: target model
+  \item bootstrap confidence interval below zero: alternative model
+  \item bootstrap confidence interval containing zero: undecided
 }
-
-Difference statistics use their sample-specific bootstrap confidence
-intervals. An interval above zero indicates the target model, an interval
-below zero indicates the alternative model, and an interval containing zero
-indicates undecidedness. This holds for \code{dda.resdist} under both
-\code{prob.trans = FALSE} and \code{prob.trans = TRUE}. Difference
-statistics without a bootstrap interval (\code{B = 0}) are not decided.
+The intervals are computed with \code{conf.level = 1 - alpha}, which
+replaces the \code{conf.level} of the original DDA call, so p-value and
+interval decisions share one significance level. The asymptotic
+skewness and kurtosis difference tests of \code{dda.resdist} combine the
+p-value with the sign of the difference (\code{p <= alpha} and difference
+\code{> 0}: target model; \code{p <= alpha} and difference \code{< 0}:
+alternative model; otherwise undecided). All difference statistics are
+signed so that values > 0 suggest the target model, so these rules hold
+under both \code{prob.trans = FALSE} and \code{prob.trans = TRUE}. With \code{B = 0}
+\code{dda.resdist} computes no bootstrap intervals; only the asymptotic
+difference tests then lead to decisions.
 }
 \examples{
 set.seed(123)

@@ -58,8 +58,9 @@ pick-a-point approach is used for the selected numeric values.}
 \item{...}{Additional arguments to be passed to the function.}
 
 \item{stat}{A character indicating the statistic to be plotted. Must be one
-of \code{c("CoSk", "CoKurt", "HS.CoSk", "CC.CoKurt", "Rtanh")}; Details
-explains the labels.}
+of \code{c("coskew", "cokurt", "rhs", "rcc", "rtanh")} for the
+co-skewness, co-kurtosis, Hyvarinen-Smith co-skewness, Chen-Chan
+co-kurtosis, and Hyvarinen-Smith tanh differences.}
 
 \item{ylim}{A numeric vector of length 2 indicating the y-axis limits. If \code{NULL}, the function will set the limits automatically.}
 
@@ -71,14 +72,14 @@ separate D'Agostino skewness tests should be returned when using
 \code{summary}, default is \code{TRUE}.}
 
 \item{coskew}{A logical value indicating whether co-skewness differences
-(CoSk and HS.CoSk) should be returned when using \code{summary}, default is \code{FALSE}.}
+(co-skewness and Hyvarinen-Smith co-skewness) should be returned when using \code{summary}, default is \code{FALSE}.}
 
 \item{kurt}{A logical value indicating whether excess kurtosis differences
 and Anscombe-Glynn kurtosis tests should be returned when using
 \code{summary}, default is \code{TRUE}.}
 
 \item{cokurt}{A logical value indicating whether co-kurtosis differences
-(CoKurt, CC.CoKurt, and Rtanh) should be returned when using \code{summary}, default is \code{FALSE}.}
+(co-kurtosis, Chen-Chan co-kurtosis, and Hyvarinen-Smith tanh) should be returned when using \code{summary}, default is \code{FALSE}.}
 }
 \value{
 An object of class \code{cdda.vardist} containing the results of
@@ -104,17 +105,6 @@ At each moderator value \code{dda.vardist} is applied twice. In the
   > 0 suggest \code{x -> y}. In the alternative panel the roles of the two
   variables switch (purified against the moderator and the product of
   moderator and outcome); values > 0 suggest \code{y -> x}.
-
-  The joint higher moment statistics returned by \code{summary} and drawn
-  by \code{plot} are labelled as follows:
-  \itemize{
-    \item \code{CoSk}: co-skewness difference.
-    \item \code{CoKurt}: co-kurtosis difference.
-    \item \code{HS.CoSk}: Hyvarinen-Smith co-skewness (Hyvarinen & Smith, 2013).
-    \item \code{CC.CoKurt}: Chen-Chan co-kurtosis (Chen & Chan, 2013).
-    \item \code{Rtanh}: Hyvarinen-Smith hyperbolic tangent (Hyvarinen & Smith, 2013).
-  }
-  Wiedermann and von Eye (2025, Chapter 3) give the definitions.
 }
 \examples{
 set.seed(321)
@@ -149,16 +139,16 @@ result <- cdda.vardist(m, pred = "x", mod = "z", B = 50,
 # Note: Only 50 bootstrap samples are generated here to lower computation time
 
 print(result)
-summary(result, skew = FALSE, kurt = FALSE, coskew = TRUE)
-plot(result, stat = "HS.CoSk")
+summary(result, skew = FALSE, coskew = TRUE, kurt = FALSE, cokurt = FALSE)
+plot(result, stat = "rhs")
 
 \dontrun{
 
 result <- cdda.vardist(m, pred = "x", mod = "z", B = 500,
                        modval = c(-1, 1), data = d)
 
-summary(result, coskew = TRUE, cokurt = TRUE)
-plot(result, stat = "Rtanh")
+summary(result, skew = FALSE, coskew = TRUE, kurt = FALSE, cokurt = TRUE)
+plot(result, stat = "rtanh")
 }
 
 }
