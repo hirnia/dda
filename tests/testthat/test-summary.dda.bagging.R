@@ -119,3 +119,10 @@ test_that("summary recomputes decisions with its own alpha", {
   expect_true(any(grepl("alpha = 0.05, set in dda.bagging", out, fixed = TRUE)))
   expect_error(summary(bag.05, alpha = 1.5), "alpha must be a single number")
 })
+
+test_that("summary notes that interval decisions keep the intervals of dda.bagging", {
+  base <- dda.vardist(y ~ x, pred = "x", data = d, B = 10)
+  set.seed(12); bag <- dda.bagging(base, data = d, iter = 5, progress = FALSE)
+  expect_true(any(grepl("95% intervals of dda.bagging", capture.output(summary(bag, alpha = 0.10)), fixed = TRUE)))
+  expect_false(any(grepl("intervals of dda.bagging", capture.output(summary(bag)), fixed = TRUE)))
+})

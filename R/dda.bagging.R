@@ -18,8 +18,9 @@
 #'   original DDA model (outcome, predictor, and any covariates).
 #' @param iter Number of bootstrap samples (default: 100).
 #' @param alpha Numeric. Significance level used for causal model selection
-#'   (default: 0.05). \code{ols.summary} uses this value; \code{summary}
-#'   uses it unless its own \code{alpha} is given.
+#'   (default: 0.05). Within each bootstrap sample the DDA call is run with
+#'   \code{conf.level = 1 - alpha}. \code{ols.summary} uses this value;
+#'   \code{summary} uses it unless its own \code{alpha} is given.
 #' @param agg.stat Character. Specifies the method used for aggregating test
 #'   statistics and model coefficients across bootstrap samples. Must be
 #'   one of the following specifications \code{c("mean", "median",
@@ -112,8 +113,9 @@
 #'   \item bootstrap confidence interval below zero: alternative model
 #'   \item bootstrap confidence interval containing zero: undecided
 #' }
-#' The intervals use the confidence level (\code{conf.level}) of the
-#' original DDA call; \code{alpha} applies to p-values only. The asymptotic
+#' The intervals are computed with \code{conf.level = 1 - alpha}, which
+#' replaces the \code{conf.level} of the original DDA call, so p-value and
+#' interval decisions share one significance level. The asymptotic
 #' skewness and kurtosis difference tests of \code{dda.resdist} combine the
 #' p-value with the sign of the difference (\code{p <= alpha} and difference
 #' \code{> 0}: target model; \code{p <= alpha} and difference \code{< 0}:
@@ -210,6 +212,9 @@ dda.bagging <- function(dda.result,
     stop("dda.result must be a dda.indep, dda.resdist, or dda.vardist object.")
   if (missing(data) || !is.data.frame(data)) stop("Please provide the data.frame used to fit dda.result.")
   agg.stat <- match.arg(agg.stat)
+  if (!is.numeric(alpha) || length(alpha) != 1 || alpha <= 0 || alpha >= 1) {
+    stop("alpha must be a single number between 0 and 1.") # 0.2.0
+  }
 
   ### --- target and alternative model formulas
 
@@ -233,6 +238,13 @@ dda.bagging <- function(dda.result,
   for (a in setdiff(names(boot.call)[-1], c("formula", "data"))) {
     boot.call[[a]] <- eval(boot.call[[a]], parent.frame())
   }
+
+  # 0.2.0 bootstrap intervals at the significance level of the decisions
+  if (!is.null(boot.call$conf.level) && !isTRUE(all.equal(boot.call$conf.level, 1 - alpha))) {
+    warning("conf.level of the original DDA call (", boot.call$conf.level,
+            ") is replaced by 1 - alpha = ", 1 - alpha, " in the bootstrap samples.", call. = FALSE)
+  }
+  boot.call$conf.level <- 1 - alpha
 
   ### --- one bootstrap sample
 

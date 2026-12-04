@@ -25,9 +25,10 @@
 #'   the output reports. When \code{alpha} differs from the value used in
 #'   \code{dda.bagging}, the decisions are recomputed from the stored results
 #'   of the bootstrap samples; no resampling is repeated. Decisions based on
-#'   bootstrap confidence intervals of difference statistics use the
-#'   confidence level (\code{conf.level}) of the original DDA call and do not
-#'   change with \code{alpha}. Confounding is a possible
+#'   bootstrap confidence intervals use the \code{1 - alpha} intervals
+#'   computed in \code{dda.bagging}; \code{alpha} in \code{summary} does not
+#'   change them, which would require running \code{dda.bagging} again with
+#'   the new \code{alpha}. Confounding is a possible
 #'   decision only for the separate independence tests of \code{dda.indep}.
 #'   The decision rules are listed in the details of \code{\link{dda.bagging}}.
 #'
@@ -142,6 +143,10 @@ summary.dda.bagging <- function(object, show = NULL, digits = 2, alpha = NULL, .
   cat("\n")
   cat(paste("      Alternative is", varnames[1], "->", varnames[2], sep = " "))
   cat("\n")
+  if (!isTRUE(all.equal(alpha, object$alpha))) { # 0.2.0
+    cat(paste0("      Bootstrap interval decisions use the ", 100 * (1 - object$alpha),
+               "% intervals of dda.bagging."), "\n")
+  }
 
   invisible(props)
 }

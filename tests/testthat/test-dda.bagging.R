@@ -361,3 +361,13 @@ test_that("serial bagging is reproducible with the same seed", {
   res.2 <- dda.bagging(base.vardist, data = d, iter = 3, progress = FALSE)
   expect_identical(res.1, res.2)
 })
+
+test_that("dda.bagging computes bootstrap intervals at 1 - alpha", {
+  set.seed(21)
+  res <- run.bag(base.vardist, d, iter = 3, alpha = 0.10)
+  expect_equal(as.numeric(res$bagged.results[[1]]$boot.args[2]), 0.90)
+  base.90 <- dda.vardist(y ~ x, pred = "x", data = d, B = 10, conf.level = 0.90)
+  expect_warning(run.bag(base.90, d, iter = 2, alpha = 0.05), "replaced by 1 - alpha")
+  expect_no_warning(run.bag(base.90, d, iter = 2, alpha = 0.10))
+  expect_error(run.bag(base.vardist, d, iter = 2, alpha = 0), "alpha must be a single number")
+})
